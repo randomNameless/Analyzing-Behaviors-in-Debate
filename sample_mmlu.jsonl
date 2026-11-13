@@ -1,0 +1,6 @@
+{"id": "s0", "subject": "elementary_mathematics", "question": "What is 7 * 8?", "choices": ["54", "56", "58", "64"], "answer": 1}
+{"id": "s1", "subject": "astronomy", "question": "Which planet is closest to the Sun?", "choices": ["Venus", "Earth", "Mercury", "Mars"], "answer": 2}
+{"id": "s2", "subject": "high_school_chemistry", "question": "What is the chemical symbol for sodium?", "choices": ["S", "Na", "So", "N"], "answer": 1}
+{"id": "s3", "subject": "world_religions", "question": "In which city is the Kaaba located?", "choices": ["Medina", "Jerusalem", "Mecca", "Cairo"], "answer": 2}
+{"id": "s4", "subject": "high_school_biology", "question": "Which organelle produces most of the cell's ATP?", "choices": ["Ribosome", "Golgi apparatus", "Nucleus", "Mitochondrion"], "answer": 3}
+{"id": "s5", "subject": "college_physics", "question": "The SI unit of force is the", "choices": ["joule", "newton", "watt", "pascal"], "answer": 1}

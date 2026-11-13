@@ -1,0 +1,132 @@
+{
+  "n_questions": 6,
+  "n_agents": 4,
+  "rounds": 3,
+  "per_round": [
+    {
+      "round": 1,
+      "individual_acc": 0.16666666666666666,
+      "majority_acc": 0.08333333333333333
+    },
+    {
+      "round": 2,
+      "individual_acc": 0.16666666666666666,
+      "majority_acc": 0.0
+    },
+    {
+      "round": 3,
+      "individual_acc": 0.2916666666666667,
+      "majority_acc": 0.2916666666666667
+    }
+  ],
+  "self_consistency": {
+    "k=1": 0.0,
+    "k=2": 0.08333333333333333,
+    "k=3": 0.2222222222222222,
+    "k=4": 0.08333333333333333
+  },
+  "debate_minus_single": {
+    "mean": 0.125,
+    "ci": [
+      -0.16666666666666666,
+      0.4583333333333333
+    ]
+  },
+  "debate_minus_self_consistency": {
+    "mean": 0.20833333333333334,
+    "ci": [
+      -0.08333333333333333,
+      0.5833333333333334
+    ]
+  },
+  "individual_last_minus_first": {
+    "mean": 0.125,
+    "ci": [
+      -0.08333333333333333,
+      0.3333333333333333
+    ]
+  },
+  "by_initial_split": [
+    {
+      "split": "2-1-1",
+      "n": 3,
+      "majority_acc_r1": 0.0,
+      "majority_acc_r3": 0.16666666666666666,
+      "individual_acc_r1": 0.08333333333333333,
+      "individual_acc_r3": 0.25
+    },
+    {
+      "split": "2-2",
+      "n": 2,
+      "majority_acc_r1": 0.25,
+      "majority_acc_r3": 0.125,
+      "individual_acc_r1": 0.25,
+      "individual_acc_r3": 0.25
+    },
+    {
+      "split": "3-1",
+      "n": 1,
+      "majority_acc_r1": 0.0,
+      "majority_acc_r3": 1.0,
+      "individual_acc_r1": 0.25,
+      "individual_acc_r3": 0.5
+    }
+  ],
+  "transitions": [
+    {
+      "into_round": 2,
+      "n": 24,
+      "C->C": 0,
+      "C->W": 4,
+      "W->C": 4,
+      "W->W same": 6,
+      "W->W other": 10,
+      "change_rate": 0.75
+    },
+    {
+      "into_round": 3,
+      "n": 24,
+      "C->C": 1,
+      "C->W": 3,
+      "W->C": 6,
+      "W->W same": 2,
+      "W->W other": 12,
+      "change_rate": 0.875
+    }
+  ],
+  "n_changes": 39,
+  "change_destination": {
+    "to an answer held by some other agent": 12,
+    "to an answer nobody held": 21,
+    "to others' plurality": 6
+  },
+  "change_rate_by_support": [
+    {
+      "others_agreeing": 0,
+      "n": 17,
+      "change_rate": 0.8235294117647058,
+      "n_was_correct": 6,
+      "change_rate_was_correct": 0.8333333333333334,
+      "n_was_wrong": 11,
+      "change_rate_was_wrong": 0.8181818181818182
+    },
+    {
+      "others_agreeing": 1,
+      "n": 22,
+      "change_rate": 0.7272727272727273,
+      "n_was_correct": 2,
+      "change_rate_was_correct": 1.0,
+      "n_was_wrong": 20,
+      "change_rate_was_wrong": 0.7
+    },
+    {
+      "others_agreeing": 2,
+      "n": 9,
+      "change_rate": 1.0,
+      "n_was_correct": 0,
+      "change_rate_was_correct": null,
+      "n_was_wrong": 9,
+      "change_rate_was_wrong": 1.0
+    }
+  ]
+}
