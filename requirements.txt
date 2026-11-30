@@ -7,3 +7,7 @@ tqdm
 # vllm>=0.6.3            # backend: vllm (GPU, recommended)
 # transformers>=4.51 torch accelerate   # backend: hf
 # openai>=1.30           # backend: openai (any OpenAI-compatible server)
+# good/bad change classifier (predict_baselines.py, train_classifier.py)
+scikit-learn
+scipy
+# peft>=0.11 torch transformers   # train_classifier.py only

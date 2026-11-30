@@ -25,7 +25,18 @@ python analyze_changes.py --run outputs/qwen3_4b_mmlu_n4_r3
 
 # 3) label the reason for each answer change with a prompted LLM
 python annotate_reasons.py --run outputs/qwen3_4b_mmlu_n4_r3
+
+# 4) can a change be recognised as good (new answer correct) or bad (new answer wrong)?
+python predict_baselines.py --run outputs/qwen3_4b_mmlu_n4_r3              # CPU: majority, support counts, TF-IDF
+python train_classifier.py --run outputs/qwen3_4b_mmlu_n4_r3 --zero_shot   # prompted Qwen3-4B, no training
+python train_classifier.py --run outputs/qwen3_4b_mmlu_n4_r3               # LoRA fine-tuned Qwen3-4B (pip install peft)
+
+# 5) hand-check the reason annotator on 60 sampled changes
+python check_annotator.py export --run outputs/qwen3_4b_mmlu_n4_r3 --n 60  # fill `human_label` in handcheck.csv
+python check_annotator.py score --run outputs/qwen3_4b_mmlu_n4_r3
 ```
+
+Step 4 needs a larger run (the 100-question run has only 42 answer changes), e.g. `python run_debate.py --n_questions 3000 --run_name q3_4b_n3000_s0`.
 
 Useful flags for `run_debate.py`: `--n_questions`, `--n_agents`, `--rounds`, `--seed`, `--model`, `--run_name`, `--local_path file.jsonl` (if MMLU cannot be downloaded; fields `question`, `choices`, `answer`, optional `subject`).
 
@@ -35,7 +46,8 @@ Useful flags for `run_debate.py`: `--n_questions`, `--n_agents`, `--rounds`, `--
 - **By round-1 agreement pattern** (4-0, 3-1, 2-2, ...).
 - **Transitions** per agent and round: correct→correct, correct→wrong, wrong→correct, wrong→wrong.
 - **Where changed answers go** and the **change rate by how many other agents held the same answer**.
-- **Reasons** (`annotate_reasons.py`): ARGUMENT, MAJORITY, SELF_CORRECTION, DEFERENCE, UNEXPLAINED, OTHER. Labels describe the reason the agent states and have not been validated by humans.
+- **Good vs bad changes** (`predict_baselines.py`, `train_classifier.py`): a change is good if the new answer is correct. Labels come from the gold answer; the classifiers never see it. Questions are split 70/10/20 into train/validation/test, and all changes of one question stay in the same part.
+- **Reasons** (`annotate_reasons.py`): ARGUMENT, MAJORITY, SELF_CORRECTION, DEFERENCE, UNEXPLAINED, OTHER. Labels describe the reason the agent states; `check_annotator.py` measures agreement with hand labels.
 
 ## Files
 
@@ -44,6 +56,9 @@ config.yaml           settings
 run_debate.py         runs the debates, writes outputs/<run>/debates.jsonl
 analyze_changes.py    writes analysis.md, analysis.json, changes.jsonl
 annotate_reasons.py   writes reasons.md, reasons.jsonl
+predict_baselines.py  writes quality_baselines.md
+train_classifier.py   writes quality_lora.md / quality_zeroshot.md and test predictions
+check_annotator.py    writes handcheck.csv, handcheck.md
 mad/                  prompts, debate loop, model backends, data loading, statistics
 report/               milestone report (LaTeX, ACL style)
 ```

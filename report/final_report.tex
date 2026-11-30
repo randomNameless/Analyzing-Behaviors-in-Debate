@@ -1,0 +1,195 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[hyperref]{acl2020}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage{amsmath}
+\renewcommand{\UrlFont}{\ttfamily\small}
+\usepackage{microtype}
+
+\aclfinalcopy
+
+\title{When Does Multi-Agent Debate Help,\\and Why Do Agents Change Their Answers?}
+
+\author{Bangyan Ju}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+
+\begin{abstract}
+We study multi-agent debate with Qwen3-4B on 3{,}000 MMLU questions (4 agents, 3 rounds). Debate reaches .753 accuracy against .737 for self-consistency with the same number of first-round samples and .732 for a single agent. The gain comes from the 19\% of questions on which the agents disagree after the first round. Agents change their answer in 5.9\% of the opportunities, and the rate is governed by how many other agents share the answer: .589 when the agent stands alone and .006 when all others agree. A prompted annotator labels 77\% of the changes as argument-driven, with nearly the same share for changes to the correct answer (.76) and changes from the correct to a wrong answer (.78). Finally, we train a classifier to predict from the transcript whether a change lands on the correct answer. A LoRA fine-tuned Qwen3-4B reaches AUROC .602 on held-out questions and its validation AUROC is below .5, so we find no reliable signal in the transcript that separates good changes from bad ones.
+\end{abstract}
+
+\section{Introduction}
+
+In multi-agent debate, several LLM agents answer a question, read each other's messages, revise, and the system returns the majority answer~\citep{du2024debate}. Debate costs $n \times R$ model calls per question. Two cheaper alternatives use the same model: a single answer, and self-consistency~\citep{wang2023selfconsistency}, which samples several independent answers and takes the majority. Later work reports that debate often does not beat these~\citep{wang2024rethinking,smit2024should}.
+
+We ask three questions on multiple-choice questions.
+
+\textbf{Q1: does debate help?} We compare a single agent, self-consistency and debate with the same model, and break the comparison down by how much the agents disagree before the discussion.
+
+\textbf{Q2: why do agents change their answers?} Debate can only differ from self-consistency through answer changes, so we count every change (wrong to correct, correct to wrong, wrong to another wrong answer), relate it to how many other agents held the same answer, and label the reason the agent states with a prompted LLM.
+
+\textbf{Q3: can a good change be told from a bad one automatically?} If it can, we would know at the moment an agent changes its answer whether the change is likely to be to the correct or to a wrong answer, without knowing the correct answer. We test the stated reason, simple count and text features, a prompted LLM and a fine-tuned LLM classifier.
+
+\section{Related Work}
+
+\citet{du2024debate} introduce the answer-then-revise debate protocol we follow and report gains in factuality and reasoning. \citet{liang2024encouraging} assign debaters opposing roles with a judge to counter a model's tendency to stick with its first answer. \citet{chan2024chateval} use a multi-agent debate among LLM referees for text evaluation. \citet{wang2023selfconsistency} propose self-consistency, our main baseline. \citet{wang2024rethinking} find that a single agent with a strong prompt matches multi-agent discussion on reasoning tasks, and \citet{smit2024should} benchmark debate protocols and find that they do not reliably beat self-consistency and are sensitive to hyperparameters. These papers compare final accuracies. We differ in looking inside the debate: we count answer changes per agent and round, relate them to the agreement pattern, and label the stated reason for each change, to explain where a gain or its absence comes from.
+
+\section{Data}
+
+We use the test split of MMLU~\citep{hendrycks2021mmlu} (\texttt{cais/mmlu}, config \texttt{all}; 14{,}042 four-option questions over 57 subjects), loaded with the Hugging Face \texttt{datasets} library. We sample 3{,}000 questions uniformly at random with a fixed seed. No new data is collected. The debate transcripts we generate (3{,}000 debates, 36{,}000 agent messages) are the data for the answer-change analysis, and the 1{,}427 answer changes in them are the examples for the classifiers of Q3.
+
+\section{Method}
+
+\paragraph{Debate protocol.} $n{=}4$ agents, $R{=}3$ rounds, round-synchronous: in round 1 each agent answers independently; in round $r\ge 2$ each agent sees its own and the others' round $r{-}1$ messages and may revise. Every agent is asked to use at most 150 words and to end its message with \texttt{Answer: X}. The system answer is the majority vote (ties get $1/k$ credit). All agents are Qwen3-4B with thinking disabled, sampled at temperature 0.7 with vLLM. The pipeline is our own code.
+
+\paragraph{Baselines from the same run.} Round-1 answers are independent samples from the same model and prompt. So the mean accuracy of individual round-1 answers is the \emph{single-agent} baseline, and the majority vote over the $n$ round-1 answers is \emph{self-consistency} with $n$ samples. \emph{Debate} is the majority vote after round $R$. All three are computed on the same questions, and differences are reported with a paired bootstrap 95\% CI over questions.
+
+\paragraph{Answer-change analysis.} For every agent and every round $r\ge 2$ we record the transition between its previous and new answer: C$\to$C, C$\to$W, W$\to$C, W$\to$W (same) and W$\to$W$'$ (another wrong answer), where C is correct and W is wrong. For each change we record where the new answer came from (the plurality of the other agents, an answer held by some other agent, or an answer nobody held) and how many other agents shared the agent's previous answer. We also group questions by the round-1 agreement pattern (4--0, 3--1, 2--2, 2--1--1, 1--1--1--1).
+
+\paragraph{Reason annotation.} For each answer change, a prompted LLM (Qwen3-4B, temperature 0) reads the question, the agent's previous message, the other agents' messages and the agent's new message, and assigns one label: \textsc{argument} (points to a specific argument or fact from another agent), \textsc{majority} (switches because several others chose that answer), \textsc{self-correction} (finds its own mistake), \textsc{deference} (defers to another agent's confidence or claimed expertise), \textsc{unexplained}, or \textsc{other}. The label describes the reason the agent \emph{states}, which may differ from the actual cause.
+
+\paragraph{Predicting good and bad changes.} A change is \emph{good} if the new answer is correct and \emph{bad} otherwise, so the labels come from the gold answers and need no annotation. The classifiers never see the gold answer. We split the questions 70/10/20 into training, validation and test parts, so that all changes of one question are in the same part (1{,}006 / 132 / 289 changes; 127 of the 289 test changes are good). We compare: (i) the majority class; (ii) logistic regression on support counts (how many other agents held the agent's old answer and its new answer, the difference of the two, and the round); (iii) logistic regression on TF-IDF uni- and bigrams of the agent's new message; (iv) both feature sets; (v) prompted Qwen3-4B, which reads the same four inputs as the annotator and is asked whether the change is good or bad; the score is the probability of the token \texttt{GOOD} against \texttt{BAD}; (vi) the same model fine-tuned with LoRA ($r{=}16$, learning rate $10^{-4}$, 3 epochs, effective batch size 16, class-balanced cross-entropy on the two token logits, inputs truncated to 1{,}536 tokens), with the epoch chosen on validation AUROC. The methods (ii)--(iv) are trained on the training and validation parts together. We report accuracy at threshold 0.5 and AUROC on the test questions, and precision and recall for flagging bad changes.
+
+\section{Results}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lc}
+\toprule
+System & Accuracy \\
+\midrule
+Single agent (round-1 individual) & .732 \\
+Self-consistency, 4 samples & .737 \\
+Debate, round 2 majority & .746 \\
+Debate, round 3 majority & .753 \\
+\midrule
+Debate $-$ single & $+.021$ [$+.015$, $+.028$] \\
+Debate $-$ self-consistency & $+.016$ [$+.009$, $+.023$] \\
+\bottomrule
+\end{tabular}
+\caption{\label{tab:acc} Accuracy on 3{,}000 MMLU questions, Qwen3-4B, with paired bootstrap 95\% CIs for the differences.}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+Round-1 split & $n$ & Round 1 & Round 3 & Change \\
+\midrule
+4--0 & 2{,}443 & .806 & .809 & $+.003$ \\
+3--1 & 366 & .454 & .514 & $+.060$ \\
+2--2 & 130 & .408 & .546 & $+.138$ \\
+2--1--1 & 57 & .351 & .386 & $+.035$ \\
+1--1--1--1 & 4 & .438 & .250 & $-.188$ \\
+\bottomrule
+\end{tabular}
+\caption{\label{tab:split} Majority-vote accuracy before and after debate, by the agreement pattern of the four round-1 answers.}
+\end{table}
+
+\paragraph{Q1: debate gives a small gain.} Table~\ref{tab:acc}: debate reaches .753 against .737 for self-consistency and .732 for a single agent. The differences are $+0.016$ and $+0.021$, and both 95\% CIs exclude zero. Debate uses three times the model calls of 4-sample self-consistency, so the gain of 1.6 points is expensive. Self-consistency itself adds only 0.5 points over a single agent.
+
+\paragraph{The gain comes from contested questions.} In 2{,}443 of 3{,}000 questions (81\%) all four agents already agree after round 1, and accuracy on them is .806 before and .809 after debate (Table~\ref{tab:split}); about 19\% of these questions are unanimously wrong, and debate does not repair them. On the 366 questions with a 3--1 split the majority accuracy rises from .454 to .514, and on the 130 questions with a 2--2 split from .408 to .546. Hence the size of the gain is bounded by how often the agents disagree at the start.
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{ccccccc}
+\toprule
+Round & C$\to$C & C$\to$W & W$\to$C & W$\to$W & W$\to$W$'$ & Changed \\
+\midrule
+2 & 8{,}533 & 248 & 395 & 2{,}621 & 203 & 7.0\% \\
+3 & 8{,}740 & 188 & 254 & 2{,}679 & 139 & 4.8\% \\
+\bottomrule
+\end{tabular}
+\caption{\label{tab:trans} Agent-level answer transitions into each round (12{,}000 per round; C = correct, W = wrong, W$'$ = a different wrong answer).}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{ccccc}
+\toprule
+Others agreeing & $n$ & All & Was correct & Was wrong \\
+\midrule
+0 & 825 & .589 & .492 & .634 \\
+1 & 1{,}114 & .360 & .266 & .421 \\
+2 & 1{,}941 & .213 & .164 & .252 \\
+3 & 20{,}120 & .006 & .003 & .019 \\
+\bottomrule
+\end{tabular}
+\caption{\label{tab:support} Probability that an agent changes its answer, by how many of the other three agents held the same answer in the previous round.}
+\end{table}
+
+\paragraph{Q2: changes are rare and follow support.} Only 1{,}427 of 24{,}000 agent-round opportunities (5.9\%) are answer changes (Table~\ref{tab:trans}). 649 go from wrong to correct, 436 from correct to wrong and 342 from one wrong answer to another, a net gain of 213 correct agent answers; individual accuracy rises from .732 to .750. Of the 1{,}427 changes, 784 move to the plurality answer of the other agents, 473 to an answer held by some other agent and 170 to an answer nobody held. Table~\ref{tab:support} shows that the change rate falls with the number of other agents holding the same answer, from .589 for an agent that stands alone to .006 for an agent whose answer is shared by all three others. At every level of support, an agent with a wrong answer changes more often than an agent with a correct answer (.634 against .492 when alone, .252 against .164 with two supporters). This asymmetry is the source of the gain from debate. It is modest: an agent that is correct and alone still gives up its answer in about half of the cases.
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+Stated reason & All & W$\to$C & C$\to$W & W$\to$W$'$ \\
+\midrule
+\textsc{argument} & 1{,}098 (.77) & 492 (.76) & 340 (.78) & 266 (.78) \\
+\textsc{majority} & 178 (.12) & 91 (.14) & 40 (.09) & 47 (.14) \\
+\textsc{self-corr.} & 112 (.08) & 45 (.07) & 41 (.09) & 26 (.08) \\
+\textsc{other} & 8 (.01) & 3 (.00) & 4 (.01) & 1 (.00) \\
+Unparsed & 31 (.02) & 18 (.03) & 11 (.03) & 2 (.01) \\
+\midrule
+Total & 1{,}427 & 649 & 436 & 342 \\
+\bottomrule
+\end{tabular}
+\caption{\label{tab:reasons} Reasons for the answer changes as labeled by the prompted annotator; count and share of the column. No change was labeled \textsc{deference} or \textsc{unexplained}.}
+\end{table}
+
+\paragraph{Stated reasons do not separate good from bad changes.} The prompted annotator labels 1{,}098 of the 1{,}427 changes (77\%) as \textsc{argument} (Table~\ref{tab:reasons}). The share is .76 among wrong-to-correct changes and .78 among correct-to-wrong changes. An agent that abandons a correct answer presents this as being convinced by an argument as often as an agent that fixes a mistake. \textsc{majority} is somewhat more frequent among good changes (.14) than among correct-to-wrong changes (.09), but it covers only 12\% of the changes. This contrasts with Table~\ref{tab:support}, in which the changes follow the number of agents holding an answer. The stated reason is therefore not a usable signal for the quality of a change.
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+ & & & \multicolumn{2}{c}{Bad changes} \\
+Model & Acc. & AUROC & Prec. & Rec. \\
+\midrule
+Majority class & .561 & .500 & .561 & 1.000 \\
+Support counts (LR) & .491 & .500 & .560 & .432 \\
+TF-IDF (LR) & .526 & .534 & .580 & .562 \\
+Support + TF-IDF (LR) & .554 & .548 & .609 & .568 \\
+Qwen3-4B, prompted & .529 & .591 & .667 & .321 \\
+Qwen3-4B, LoRA & .616 & .602 & .618 & .827 \\
+\bottomrule
+\end{tabular}
+\caption{\label{tab:quality} Predicting whether an answer change is good (new answer correct) or bad, on 289 changes from held-out questions (162 bad).}
+\end{table}
+
+\paragraph{Q3: a trained classifier is close to chance.} Table~\ref{tab:quality}: no method separates good from bad changes well. The support counts give AUROC .500, i.e.\ once an agent has changed, the number of agents on its old and new answer says nothing about whether the new answer is correct. Text features of the new message give .534. The prompted Qwen3-4B reaches AUROC .591 but an accuracy below the majority class. The fine-tuned model has the best numbers, accuracy .616 against .561 for the majority class and AUROC .602. However, its validation AUROC is .476, .464 and .468 after the three epochs while the training loss falls from .99 to .53, i.e.\ the model fits the training changes without generalizing to new questions, and the choice of epoch is uninformed. With 132 validation and 289 test changes, the difference between .47 and .60 is within the variation between small samples, and we do not regard the test result as evidence of a real signal. Our answer to Q3 is negative for this setting: neither the stated reason nor the full transcript lets a model of the same size as the agents tell in advance whether a change is to the correct answer.
+
+\section{Discussion and Limitations}
+
+The three results fit together. Agents mostly agree from the start, and when they disagree they move toward the answers of the others, with a moderate bias toward leaving wrong answers. This bias yields a gain of about two points. The messages written at the moment of a change look alike for good and bad changes: they cite arguments in both cases, and a classifier trained on 1{,}006 examples does not find a difference that carries over to new questions. A plausible reading is that judging whether a change is good requires knowing the answer to the question, which a model of the same strength as the agents does not know better than the agents.
+
+The study has several limits. It uses one model, one dataset, one debate configuration and one random seed for sampling and for the split. The reason annotator is not validated against human labels, and 31 of its outputs could not be parsed. The classifier is the same 4B model as the agents; a stronger model may do better, though it could then also answer the questions directly. The LoRA inputs are truncated from the left at 1{,}536 tokens because of GPU memory, which removes the beginning of the question for the longest examples. Only three epochs and one set of hyperparameters were tried.
+
+\section{Conclusion}
+
+With Qwen3-4B on MMLU, debate improves accuracy by 1.6 points over self-consistency, and the improvement is confined to the fifth of the questions on which the agents initially disagree. Answer changes are rare and are driven by how many other agents share an answer. The reasons the agents state, and the transcripts as a whole, do not allow us to predict whether a change is to the correct answer. Useful next steps are human validation of the reason labels and a classifier that is stronger than the debating agents.
+
+\section*{Division of Labor}
+
+This is a solo project. Bangyan Ju is responsible for all design, implementation, experiments, analysis and writing.
+
+\bibliography{references}
+\bibliographystyle{acl_natbib}
+
+\end{document}

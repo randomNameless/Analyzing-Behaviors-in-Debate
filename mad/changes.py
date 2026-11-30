@@ -53,6 +53,7 @@ def change_events(debates):
                 ev.append({"qid": d["qid"], "subject": d["subject"], "seat": s, "round": r + 1,
                            "gold": gold, "prev": a0, "new": a1, "changed": a1 != a0, "kind": kind, "dest": dest,
                            "n_others_agree_prev": oc.get(a0, 0), "n_others": len(others),
+                           "n_others_hold_new": oc.get(a1, 0),
                            "question": d["question"],
                            "own_prev_text": d["rounds"][r - 1][s]["text"],
                            "others_prev_text": [f"Agent {j + 1}: {d['rounds'][r - 1][j]['text']}" for j in range(n) if j != s],
