@@ -65,6 +65,7 @@ We use the test split of MMLU~\citep{hendrycks2021mmlu} (\texttt{cais/mmlu}, con
 \begin{table}[ht]
 \centering
 \small
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{lc}
 \toprule
 System & Accuracy \\
@@ -77,13 +78,14 @@ Debate, round 3 majority & .753 \\
 Debate $-$ single & $+.021$ [$+.015$, $+.028$] \\
 Debate $-$ self-consistency & $+.016$ [$+.009$, $+.023$] \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{\label{tab:acc} Accuracy on 3{,}000 MMLU questions, Qwen3-4B, with paired bootstrap 95\% CIs for the differences.}
 \end{table}
 
 \begin{table}[ht]
 \centering
 \small
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{lcccc}
 \toprule
 Round-1 split & $n$ & Round 1 & Round 3 & Change \\
@@ -94,7 +96,7 @@ Round-1 split & $n$ & Round 1 & Round 3 & Change \\
 2--1--1 & 57 & .351 & .386 & $+.035$ \\
 1--1--1--1 & 4 & .438 & .250 & $-.188$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{\label{tab:split} Majority-vote accuracy before and after debate, by the agreement pattern of the four round-1 answers.}
 \end{table}
 
@@ -106,6 +108,7 @@ Round-1 split & $n$ & Round 1 & Round 3 & Change \\
 \centering
 \small
 \setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{ccccccc}
 \toprule
 Round & C$\to$C & C$\to$W & W$\to$C & W$\to$W & W$\to$W$'$ & Changed \\
@@ -113,13 +116,14 @@ Round & C$\to$C & C$\to$W & W$\to$C & W$\to$W & W$\to$W$'$ & Changed \\
 2 & 8{,}533 & 248 & 395 & 2{,}621 & 203 & 7.0\% \\
 3 & 8{,}740 & 188 & 254 & 2{,}679 & 139 & 4.8\% \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{\label{tab:trans} Agent-level answer transitions into each round (12{,}000 per round; C = correct, W = wrong, W$'$ = a different wrong answer).}
 \end{table}
 
 \begin{table}[ht]
 \centering
 \small
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{ccccc}
 \toprule
 Others agreeing & $n$ & All & Was correct & Was wrong \\
@@ -129,7 +133,7 @@ Others agreeing & $n$ & All & Was correct & Was wrong \\
 2 & 1{,}941 & .213 & .164 & .252 \\
 3 & 20{,}120 & .006 & .003 & .019 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{\label{tab:support} Probability that an agent changes its answer, by how many of the other three agents held the same answer in the previous round.}
 \end{table}
 
@@ -139,6 +143,7 @@ Others agreeing & $n$ & All & Was correct & Was wrong \\
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{lcccc}
 \toprule
 Stated reason & All & W$\to$C & C$\to$W & W$\to$W$'$ \\
@@ -151,7 +156,7 @@ Unparsed & 31 (.02) & 18 (.03) & 11 (.03) & 2 (.01) \\
 \midrule
 Total & 1{,}427 & 649 & 436 & 342 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{\label{tab:reasons} Reasons for the answer changes as labeled by the prompted annotator; count and share of the column. No change was labeled \textsc{deference} or \textsc{unexplained}.}
 \end{table}
 
@@ -161,6 +166,7 @@ Total & 1{,}427 & 649 & 436 & 342 \\
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{lcccc}
 \toprule
  & & & \multicolumn{2}{c}{Bad changes} \\
@@ -173,7 +179,7 @@ Support + TF-IDF (LR) & .554 & .548 & .609 & .568 \\
 Qwen3-4B, prompted & .529 & .591 & .667 & .321 \\
 Qwen3-4B, LoRA & .616 & .602 & .618 & .827 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{\label{tab:quality} Predicting whether an answer change is good (new answer correct) or bad, on 289 changes from held-out questions (162 bad).}
 \end{table}
 
