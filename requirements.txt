@@ -11,3 +11,4 @@ tqdm
 scikit-learn
 scipy
 # peft>=0.11 torch transformers   # train_classifier.py only
+pytest>=7              # tests/

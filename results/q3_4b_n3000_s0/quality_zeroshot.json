@@ -1,0 +1,27 @@
+{
+  "test": {
+    "n": 289,
+    "n_good": 127,
+    "accuracy": 0.5294117647058824,
+    "auroc": 0.5911101390104014,
+    "majority_baseline": 0.5605536332179931,
+    "bad_precision": 0.6666666666666666,
+    "bad_recall": 0.32098765432098764
+  },
+  "log": [],
+  "args": {
+    "run": "outputs/q3_4b_n3000_s0",
+    "changes": "changes.jsonl",
+    "model": "Qwen/Qwen3-4B",
+    "zero_shot": true,
+    "epochs": 3,
+    "lr": 0.0001,
+    "bs": 2,
+    "grad_accum": 8,
+    "eval_bs": 8,
+    "max_len": 2048,
+    "lora_r": 16,
+    "seed": 0,
+    "save_adapter": false
+  }
+}

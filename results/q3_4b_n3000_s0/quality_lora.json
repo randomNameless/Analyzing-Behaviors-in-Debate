@@ -1,0 +1,46 @@
+{
+  "test": {
+    "n": 289,
+    "n_good": 127,
+    "accuracy": 0.615916955017301,
+    "auroc": 0.6017789442986293,
+    "majority_baseline": 0.5605536332179931,
+    "bad_precision": 0.6175115207373272,
+    "bad_recall": 0.8271604938271605
+  },
+  "log": [
+    {
+      "epoch": 1,
+      "train_loss": 0.9882814488919761,
+      "val_auroc": 0.47646784715750234,
+      "val_accuracy": 0.5303030303030303
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.6402582234988141,
+      "val_auroc": 0.4640027958993476,
+      "val_accuracy": 0.4696969696969697
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.5333103007190513,
+      "val_auroc": 0.46761416589002797,
+      "val_accuracy": 0.49242424242424243
+    }
+  ],
+  "args": {
+    "run": "outputs/q3_4b_n3000_s0",
+    "changes": "changes.jsonl",
+    "model": "Qwen/Qwen3-4B",
+    "zero_shot": false,
+    "epochs": 3,
+    "lr": 0.0001,
+    "bs": 1,
+    "grad_accum": 16,
+    "eval_bs": 8,
+    "max_len": 1536,
+    "lora_r": 16,
+    "seed": 0,
+    "save_adapter": false
+  }
+}

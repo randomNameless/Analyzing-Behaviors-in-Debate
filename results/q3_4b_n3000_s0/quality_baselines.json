@@ -1,0 +1,38 @@
+{
+  "majority": {
+    "n": 289,
+    "n_good": 127,
+    "accuracy": 0.5605536332179931,
+    "auroc": 0.5,
+    "majority_baseline": 0.5605536332179931,
+    "bad_precision": 0.5605536332179931,
+    "bad_recall": 1.0
+  },
+  "support": {
+    "n": 289,
+    "n_good": 127,
+    "accuracy": 0.4913494809688581,
+    "auroc": 0.5000486050354817,
+    "majority_baseline": 0.5605536332179931,
+    "bad_precision": 0.56,
+    "bad_recall": 0.43209876543209874
+  },
+  "text": {
+    "n": 289,
+    "n_good": 127,
+    "accuracy": 0.5259515570934256,
+    "auroc": 0.5341693399436181,
+    "majority_baseline": 0.5605536332179931,
+    "bad_precision": 0.5796178343949044,
+    "bad_recall": 0.5617283950617284
+  },
+  "support+text": {
+    "n": 289,
+    "n_good": 127,
+    "accuracy": 0.5536332179930796,
+    "auroc": 0.5484106153397492,
+    "majority_baseline": 0.5605536332179931,
+    "bad_precision": 0.609271523178808,
+    "bad_recall": 0.5679012345679012
+  }
+}

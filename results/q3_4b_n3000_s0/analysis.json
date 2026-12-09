@@ -1,0 +1,157 @@
+{
+  "n_questions": 3000,
+  "n_agents": 4,
+  "rounds": 3,
+  "per_round": [
+    {
+      "round": 1,
+      "individual_acc": 0.73175,
+      "majority_acc": 0.7369166666666667
+    },
+    {
+      "round": 2,
+      "individual_acc": 0.744,
+      "majority_acc": 0.7458333333333333
+    },
+    {
+      "round": 3,
+      "individual_acc": 0.7495,
+      "majority_acc": 0.7528333333333334
+    }
+  ],
+  "self_consistency": {
+    "k=1": 0.727,
+    "k=2": 0.728,
+    "k=3": 0.7356666666666667,
+    "k=4": 0.7369166666666667
+  },
+  "debate_minus_single": {
+    "mean": 0.021083333333333332,
+    "ci": [
+      0.0145,
+      0.027916666666666666
+    ]
+  },
+  "debate_minus_self_consistency": {
+    "mean": 0.015916666666666666,
+    "ci": [
+      0.00875,
+      0.023166666666666665
+    ]
+  },
+  "individual_last_minus_first": {
+    "mean": 0.01775,
+    "ci": [
+      0.011833333333333333,
+      0.023583333333333335
+    ]
+  },
+  "by_initial_split": [
+    {
+      "split": "4-0",
+      "n": 2443,
+      "majority_acc_r1": 0.8063855914858781,
+      "majority_acc_r3": 0.8090462546049939,
+      "individual_acc_r1": 0.8063855914858781,
+      "individual_acc_r3": 0.8078182562423251
+    },
+    {
+      "split": "3-1",
+      "n": 366,
+      "majority_acc_r1": 0.453551912568306,
+      "majority_acc_r3": 0.5136612021857924,
+      "individual_acc_r1": 0.4228142076502732,
+      "individual_acc_r3": 0.5020491803278688
+    },
+    {
+      "split": "2-2",
+      "n": 130,
+      "majority_acc_r1": 0.4076923076923077,
+      "majority_acc_r3": 0.5461538461538461,
+      "individual_acc_r1": 0.4076923076923077,
+      "individual_acc_r3": 0.5365384615384615
+    },
+    {
+      "split": "2-1-1",
+      "n": 57,
+      "majority_acc_r1": 0.3508771929824561,
+      "majority_acc_r3": 0.38596491228070173,
+      "individual_acc_r1": 0.29385964912280704,
+      "individual_acc_r3": 0.35526315789473684
+    },
+    {
+      "split": "1-1-1-1",
+      "n": 4,
+      "majority_acc_r1": 0.4375,
+      "majority_acc_r3": 0.25,
+      "individual_acc_r1": 0.1875,
+      "individual_acc_r3": 0.3125
+    }
+  ],
+  "transitions": [
+    {
+      "into_round": 2,
+      "n": 12000,
+      "C->C": 8533,
+      "C->W": 248,
+      "W->C": 395,
+      "W->W same": 2621,
+      "W->W other": 203,
+      "change_rate": 0.0705
+    },
+    {
+      "into_round": 3,
+      "n": 12000,
+      "C->C": 8740,
+      "C->W": 188,
+      "W->C": 254,
+      "W->W same": 2679,
+      "W->W other": 139,
+      "change_rate": 0.04841666666666666
+    }
+  ],
+  "n_changes": 1427,
+  "change_destination": {
+    "to an answer held by some other agent": 473,
+    "to others' plurality": 784,
+    "to an answer nobody held": 170
+  },
+  "change_rate_by_support": [
+    {
+      "others_agreeing": 0,
+      "n": 825,
+      "change_rate": 0.5890909090909091,
+      "n_was_correct": 260,
+      "change_rate_was_correct": 0.49230769230769234,
+      "n_was_wrong": 565,
+      "change_rate_was_wrong": 0.6336283185840708
+    },
+    {
+      "others_agreeing": 1,
+      "n": 1114,
+      "change_rate": 0.3599640933572711,
+      "n_was_correct": 440,
+      "change_rate_was_correct": 0.26590909090909093,
+      "n_was_wrong": 674,
+      "change_rate_was_wrong": 0.42136498516320475
+    },
+    {
+      "others_agreeing": 2,
+      "n": 1941,
+      "change_rate": 0.2132921174652241,
+      "n_was_correct": 849,
+      "change_rate_was_correct": 0.16372202591283863,
+      "n_was_wrong": 1092,
+      "change_rate_was_wrong": 0.2518315018315018
+    },
+    {
+      "others_agreeing": 3,
+      "n": 20120,
+      "change_rate": 0.006262425447316104,
+      "n_was_correct": 16160,
+      "change_rate_was_correct": 0.0032178217821782176,
+      "n_was_wrong": 3960,
+      "change_rate_was_wrong": 0.018686868686868686
+    }
+  ]
+}
